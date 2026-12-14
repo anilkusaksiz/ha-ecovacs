@@ -21,7 +21,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from . import EcovacsConfigEntry
+from .controller import EcovacsConfigEntry
 from .entity import (
     EcovacsCapabilityEntityDescription,
     EcovacsDescriptionEntity,
@@ -308,6 +308,11 @@ class EcovacsOtaSwitchEntity(
         await super().async_added_to_hass()
 
         async def on_event(event: OtaEvent) -> None:
+            push_fields = (event.version, event.status, event.progress)
+            if any(value is not None for value in push_fields):
+                # An onOta push about an update in progress; it defaults the
+                # auto-update fields to False when it leaves them out
+                return
             self._supports_auto = event.support_auto
             if event.auto_enabled is not None:
                 self._attr_is_on = event.auto_enabled

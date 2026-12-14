@@ -49,10 +49,10 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.icon import icon_for_battery_level
-from homeassistant.helpers.typing import UNDEFINED, StateType, UndefinedType
+from homeassistant.helpers.typing import StateType, Undefined
 
-from . import EcovacsConfigEntry
 from .const import LEGACY_SUPPORTED_LIFESPANS, SUPPORTED_LIFESPANS
+from .controller import EcovacsConfigEntry
 from .current_room import Polygon, find_room, parse_polygon, parse_room_polygons
 from .entity import (
     EcovacsCapabilityEntityDescription,
@@ -67,8 +67,8 @@ from .util import get_name_key, get_options, get_supported_entities
 class EcovacsSensorDeviceTypeOverride:
     """Description values, which differ for a specific device type."""
 
-    native_unit_of_measurement: str | UndefinedType | None = UNDEFINED
-    translation_key: str | UndefinedType | None = UNDEFINED
+    native_unit_of_measurement: str | Undefined | None = Undefined
+    translation_key: str | Undefined | None = Undefined
 
 
 @dataclass(kw_only=True, frozen=True)
@@ -93,7 +93,7 @@ class EcovacsSensorEntityDescription[EventT: Event](
             **{
                 f.name: value
                 for f in fields(overrides)
-                if (value := getattr(overrides, f.name)) is not UNDEFINED
+                if (value := getattr(overrides, f.name)) is not Undefined
             },
         )
 
@@ -273,9 +273,8 @@ async def async_setup_entry(
         if description.component in device.capabilities.life_span.types
     )
     entities.extend(
-        EcovacsErrorSensor(device, capability)
+        EcovacsErrorSensor(device, device.capabilities.error)
         for device in controller.devices
-        if (capability := device.capabilities.error)
     )
     entities.extend(
         EcovacsCurrentRoomSensor(device, map_capability)
