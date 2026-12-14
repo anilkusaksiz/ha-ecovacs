@@ -65,6 +65,8 @@ def get_device_info() -> StaticDeviceInfo:
                 if field.init
             },
             app_settings=AppSettings(),
-            scenario=CapabilityScenario(ScenariosEvent, [GetScenarios()], CleanScenario),
+            scenario=CapabilityScenario(
+                ScenariosEvent, [GetScenarios()], CleanScenario
+            ),
         ),
     )
